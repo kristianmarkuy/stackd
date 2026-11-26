@@ -1,0 +1,1736 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "../components";
+@source "./";
+@theme inline {
+  --color-canvas: var(--bg);
+  --color-surface: var(--surface);
+  --color-secondary: var(--second);
+  --color-border: var(--border);
+  --color-ink: var(--text);
+  --color-muted: var(--muted);
+  --color-charcoal: var(--charcoal);
+  --color-champagne: var(--champagne);
+  --color-gold: var(--deep-gold);
+  --color-danger: var(--danger);
+}
+
+@layer components {
+  @font-face {
+    font-family: Inter;
+    src: url("/assets/inter-latin.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+  }
+  :root {
+    --bg: #f7f5ef;
+    --surface: #ffffff;
+    --second: #ede9df;
+    --border: #ddd6c8;
+    --champagne: #c5a46d;
+    --deep-gold: #96713c;
+    --pickleball: #d9cd58;
+    --charcoal: #20221f;
+    --text: #252520;
+    --muted: #77736a;
+    --bronze: #a88c73;
+    --danger: #b94d45;
+    --tint: color-mix(in srgb, var(--champagne) 20%, var(--surface));
+    --gold-ink: color-mix(in srgb, var(--deep-gold) 82%, var(--charcoal));
+    --muted-on-tint: color-mix(in srgb, var(--muted) 87%, var(--text));
+    accent-color: var(--deep-gold);
+    --rail: 168px;
+    --radius: 5px;
+    color-scheme: light;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    @apply bg-canvas text-ink;
+    font: 400 16px/1.45 Inter, Arial, sans-serif;
+    @apply tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+  button,
+  input,
+  select {
+    font: inherit;
+    color: inherit;
+  }
+  button,
+  a,
+  input,
+  select {
+    -webkit-tap-highlight-color: transparent;
+  }
+  button,
+  a {
+    @apply touch-manipulation;
+  }
+  button {
+    cursor: pointer;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  h1,
+  h2,
+  h3,
+  p {
+    margin: 0;
+  }
+  h1 {
+    font-size: clamp(30px, 3vw, 43px);
+    font-weight: 700;
+    letter-spacing: -0.062em;
+    line-height: 1.1;
+  }
+  h2 {
+    font-weight: 650;
+    font-size: 22px;
+    letter-spacing: -0.045em;
+    line-height: 1.22;
+  }
+  h3 {
+    font-weight: 650;
+    font-size: 18px;
+    line-height: 1.3;
+    letter-spacing: -0.035em;
+  }
+  p {
+    @apply text-muted;
+  }
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible {
+    outline: 3px solid var(--deep-gold);
+    outline-offset: 2px;
+  }
+  .icon {
+    @apply inline-block flex-none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .btn,
+  .iconbtn {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    @apply bg-surface;
+    min-height: 44px;
+    @apply inline-flex items-center justify-center gap-2;
+    font-size: 14px;
+    font-weight: 570;
+    line-height: 1.2;
+    @apply whitespace-nowrap;
+    padding: 10px 14px;
+  }
+  .btn:hover,
+  .iconbtn:hover,
+  .paddleitem:hover,
+  .resultteam:hover {
+    @apply bg-secondary;
+    border-color: var(--bronze);
+  }
+  .iconbtn {
+    width: 44px;
+    padding: 0;
+  }
+  .primary {
+    @apply bg-champagne text-charcoal;
+    border-color: var(--deep-gold);
+  }
+  .primary:hover {
+    @apply bg-charcoal;
+    border-color: var(--charcoal);
+    @apply text-surface;
+  }
+  .btn:disabled {
+    @apply bg-secondary;
+    color: var(--muted-on-tint);
+    border-color: var(--border);
+    cursor: default;
+  }
+  .danger {
+    background: var(--danger);
+    @apply text-surface;
+    border-color: var(--danger);
+  }
+  .danger:hover {
+    background: color-mix(in srgb, var(--danger) 85%, var(--charcoal));
+  }
+  .dangertext {
+    border-color: transparent;
+    @apply text-danger;
+  }
+  .small {
+    padding: 9px 12px;
+  }
+  ::selection {
+    @apply bg-champagne text-charcoal;
+  }
+  .skip {
+    @apply fixed;
+    top: -60px;
+    z-index: 30;
+    @apply bg-surface;
+    padding: 10px;
+  }
+  .skip:focus {
+    top: 0;
+  }
+  .rail {
+    @apply fixed;
+    inset: 0 auto 0 0;
+    @apply bg-surface;
+    border-right: 1px solid var(--border);
+    width: var(--rail);
+    z-index: 5;
+    @apply flex flex-col;
+  }
+  .brandlink {
+    height: 72px;
+    @apply flex items-center;
+    padding: 0 18px;
+    border-bottom: 1px solid var(--border);
+  }
+  .brand {
+    @apply inline-flex items-center gap-2;
+    font-size: 26px;
+    font-weight: 850;
+    letter-spacing: -0.085em;
+    line-height: 1;
+  }
+  .brand img {
+    width: 30px;
+    height: 30px;
+  }
+  .rail nav {
+    padding: 28px 8px;
+    @apply grid gap-1.5;
+  }
+  .rail nav a {
+    @apply flex items-center gap-2.5;
+    min-height: 44px;
+    padding: 9px 10px;
+    @apply text-muted;
+    font-weight: 540;
+    font-size: 14px;
+    border-left: 3px solid transparent;
+  }
+  .rail nav a:hover {
+    @apply bg-canvas;
+  }
+  .rail nav a[aria-current="page"] {
+    color: var(--gold-ink);
+    background: var(--tint);
+    border-left-color: var(--deep-gold);
+  }
+  .railfoot {
+    margin-top: auto;
+    @apply flex items-center;
+    gap: 9px;
+    padding: 20px 12px;
+    border-top: 1px solid var(--border);
+    font-weight: 650;
+    font-size: 14px;
+  }
+  .clubmark,
+  .avatar {
+    height: 34px;
+    width: 34px;
+    border-radius: 4px;
+    @apply bg-secondary text-ink inline-grid place-items-center;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .clubmark {
+    @apply bg-canvas;
+    border: 1px solid var(--border);
+    @apply text-charcoal;
+    letter-spacing: -0.08em;
+  }
+  .railfoot small,
+  .profile small,
+  td small {
+    @apply block text-muted;
+    font-size: 12px;
+    font-weight: 450;
+  }
+  .shell {
+    margin-left: var(--rail);
+  }
+  .top {
+    height: 72px;
+    @apply bg-surface;
+    border-bottom: 1px solid var(--border);
+    @apply flex items-center justify-between;
+    padding: 0 24px;
+  }
+  .crumb,
+  .profile,
+  .meta,
+  .meta > span,
+  .actions,
+  .heading-icon,
+  .sectiontitle,
+  .court-head,
+  .courtfoot,
+  .nexthead,
+  .nextfoot,
+  .rackhead,
+  .grouphead,
+  .grouphead h3,
+  .selection,
+  .dialogfoot,
+  .identity,
+  .boardhead,
+  .matchtime,
+  .cap.accent,
+  .teamlabel {
+    @apply flex items-center;
+  }
+  .crumb {
+    @apply gap-3;
+    font-size: 13px;
+  }
+  .crumb span,
+  .crumb .icon {
+    @apply text-muted;
+  }
+  .crumb b,
+  .profile {
+    font-weight: 570;
+  }
+  .profile {
+    gap: 9px;
+    font-size: 13px;
+  }
+  .profile .avatar {
+    @apply bg-secondary text-ink;
+  }
+  .content {
+    max-width: 1800px;
+    margin: 0 auto;
+    padding: 26px 24px 90px;
+  }
+  .title-row {
+    @apply flex items-center justify-between gap-4;
+    margin-bottom: 24px;
+  }
+  .eyeline {
+    margin-bottom: 9px;
+  }
+  .status,
+  .cap,
+  .metriclabel,
+  .grouphead small,
+  .tag,
+  .count,
+  .submeta {
+    font-size: 12px;
+    color: var(--muted-on-tint);
+  }
+  .status,
+  .cap {
+    font-weight: 650;
+    @apply uppercase;
+    letter-spacing: 0.085em;
+  }
+  .status {
+    @apply inline-flex items-center;
+    gap: 7px;
+    @apply text-muted;
+    font-size: 11px;
+  }
+  .status i,
+  .teamlabel i,
+  .grouphead h3 i {
+    @apply inline-block;
+    width: 7px;
+    height: 7px;
+    background: var(--muted);
+  }
+  .status.live,
+  .accent {
+    color: var(--gold-ink);
+  }
+  .status.live i {
+    @apply bg-gold;
+  }
+  .teamlabel.t0 i {
+    @apply bg-charcoal;
+  }
+  .teamlabel.t1 i {
+    background: var(--bronze);
+  }
+  .meta {
+    @apply gap-4 flex-wrap;
+    color: var(--muted-on-tint);
+    font-size: 13px;
+    margin-top: 10px;
+  }
+  .meta > span {
+    @apply gap-1.5;
+  }
+  .actions {
+    @apply gap-2;
+  }
+  .metrics {
+    @apply flex;
+    border: 1px solid var(--border);
+    @apply bg-surface;
+    border-radius: var(--radius);
+    padding: 16px 0;
+    margin-bottom: 24px;
+  }
+  .metrics > div {
+    flex: 1;
+    @apply min-w-0;
+    padding: 0 20px;
+    border-right: 1px solid var(--border);
+    @apply flex flex-col gap-1;
+  }
+  .metrics > div:last-child {
+    border: 0;
+  }
+  .metriclabel {
+    @apply flex items-center;
+    gap: 7px;
+    @apply text-muted;
+    font-weight: 550;
+    font-size: 13px;
+  }
+  .metrics strong {
+    font-size: 32px;
+    font-weight: 640;
+    letter-spacing: -0.065em;
+    line-height: 1.15;
+  }
+  .num {
+    @apply tabular-nums;
+  }
+  .workspace {
+    @apply grid;
+    grid-template-columns: minmax(0, 1fr) clamp(260px, 23vw, 360px);
+    @apply gap-5 items-start;
+  }
+  .courtspace,
+  .rackside {
+    @apply min-w-0;
+  }
+  .sectiontitle,
+  .court-head,
+  .courtfoot,
+  .nexthead,
+  .rackhead,
+  .grouphead,
+  .boardhead,
+  .nextfoot {
+    @apply justify-between gap-2;
+  }
+  .sectiontitle {
+    min-height: 40px;
+    margin-bottom: 10px;
+  }
+  .heading-icon {
+    @apply gap-2;
+  }
+  .submeta {
+    @apply text-muted;
+    font-size: 13px;
+  }
+  .courtgrid {
+    @apply grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .court-card,
+  .panel,
+  .nextbox,
+  .rack,
+  .tablewrap {
+    @apply bg-surface;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    @apply overflow-hidden;
+  }
+  .court-head {
+    padding: 14px 16px;
+  }
+  .court-head h3 {
+    font-size: 22px;
+    letter-spacing: -0.06em;
+  }
+  .court-head .status {
+    background: var(--tint);
+    padding: 4px 6px;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+  }
+  .court-head .status:not(.live) {
+    @apply bg-secondary;
+  }
+  .courtmap {
+    height: clamp(112px, 10.6vw, 164px);
+    @apply bg-secondary;
+    margin: 0 16px;
+    @apply grid place-items-center;
+    padding: 10px 18px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+  }
+  .playing-area {
+    @apply relative;
+    height: 100%;
+    @apply w-full;
+    max-width: 300px;
+    @apply bg-champagne;
+    border: 2px solid var(--surface);
+    outline: 1px solid var(--bronze);
+  }
+  .horizontal-line,
+  .kitchen,
+  .net {
+    @apply absolute block;
+  }
+  .horizontal-line {
+    top: 50%;
+    @apply w-full;
+    border-top: 2px solid var(--surface);
+  }
+  .kitchen {
+    height: 100%;
+    left: 34%;
+    right: 34%;
+    background: var(--tint);
+    border-inline: 2px solid var(--surface);
+  }
+  .net {
+    height: 108%;
+    top: -4%;
+    left: 50%;
+    border-left: 2px solid var(--deep-gold);
+  }
+  .marker {
+    @apply absolute;
+    width: 25px;
+    height: 25px;
+    border-radius: 4px;
+    @apply grid place-items-center text-surface;
+    font-size: 10px;
+    font-weight: 700;
+    @apply bg-charcoal;
+    transform: translate(-50%, -50%);
+    border: 1px solid var(--surface);
+  }
+  .m0 {
+    left: 20%;
+    top: 25%;
+  }
+  .m1 {
+    left: 20%;
+    top: 75%;
+  }
+  .m2 {
+    left: 80%;
+    top: 25%;
+    background: var(--bronze);
+    @apply text-charcoal;
+  }
+  .m3 {
+    left: 80%;
+    top: 75%;
+    background: var(--bronze);
+    @apply text-charcoal;
+  }
+  .vacant {
+    opacity: 0.64;
+  }
+  .teams {
+    @apply grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 16px;
+    @apply gap-2;
+  }
+  .team {
+    @apply min-w-0;
+  }
+  .team + .team {
+    border-left: 1px solid var(--border);
+    padding-left: 12px;
+  }
+  .teamlabel {
+    gap: 5px;
+    font-size: 10px;
+    @apply text-muted;
+    margin-bottom: 5px;
+  }
+  .teamlabel i {
+    width: 5px;
+    height: 5px;
+  }
+  .rostername {
+    font-size: 14px;
+    font-weight: 530;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+  .courtfoot {
+    border-top: 1px solid var(--border);
+    padding: 6px 12px;
+  }
+  .matchtime {
+    @apply gap-1.5 text-muted;
+    font-size: 13px;
+  }
+  .courtfoot .btn {
+    font-size: 13px;
+  }
+  .nextbox {
+    margin-top: 20px;
+    border-top: 2px solid var(--champagne);
+  }
+  .nexthead {
+    padding: 16px 18px 12px;
+  }
+  .nexthead h2 {
+    margin-top: 4px;
+  }
+  .cap.accent {
+    @apply gap-1.5;
+    font-size: 10px;
+  }
+  .tag,
+  .count {
+    padding: 3px 7px;
+    @apply bg-secondary;
+    color: var(--muted-on-tint);
+    font-weight: 560;
+    border-radius: 3px;
+    @apply inline-block;
+  }
+  .tag {
+    font-size: 12px;
+  }
+  .nextteams {
+    @apply grid;
+    grid-template-columns: 1fr 28px 1fr;
+    @apply items-center text-center;
+    margin: 0 18px 14px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 9px 8px;
+    @apply bg-canvas;
+  }
+  .nextteams .cap {
+    font-size: 10px;
+    color: var(--muted-on-tint);
+  }
+  .nextpair {
+    @apply flex justify-evenly gap-1.5;
+  }
+  .nextpair > div {
+    @apply flex items-center flex-col min-w-0;
+  }
+  .nextpair .paddle {
+    height: 48px;
+  }
+  .nextpair b,
+  .paddleitem b {
+    font-size: 12px;
+    font-weight: 550;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .versus {
+    @apply text-muted;
+    font-size: 11px;
+    font-weight: 650;
+    @apply uppercase;
+  }
+  .nextfoot {
+    border-top: 1px solid var(--border);
+    padding: 8px 16px;
+  }
+  .activity {
+    margin-top: 22px;
+  }
+  .activity h2 {
+    margin-bottom: 8px;
+  }
+  .activity > div {
+    @apply flex items-center gap-2.5;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .activity small {
+    margin-left: auto;
+    color: var(--muted-on-tint);
+  }
+  .activity .icon {
+    @apply text-muted;
+  }
+  .rackside {
+    @apply sticky;
+    top: 12px;
+  }
+  .rackhead {
+    padding: 14px 14px;
+    @apply bg-surface;
+    border-bottom: 1px solid var(--border);
+  }
+  .rackhead h2 {
+    font-size: 19px;
+  }
+  .rackhead .heading-icon > .icon {
+    @apply text-gold;
+  }
+  .rackgroup {
+    padding: 12px 12px 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .grouphead h3 {
+    @apply gap-1.5;
+    font-size: 14px;
+    letter-spacing: -0.015em;
+  }
+  .grouphead h3 span {
+    font-size: 12px;
+    font-weight: 500;
+    @apply text-muted;
+  }
+  .grouphead small {
+    @apply text-muted;
+    font-size: 11px;
+  }
+  .priority {
+    --cat: var(--pickleball);
+    --paddle: var(--pickleball);
+    --ink: var(--charcoal);
+  }
+  .winners {
+    --cat: var(--deep-gold);
+    --paddle: var(--champagne);
+    --ink: var(--charcoal);
+  }
+  .losers {
+    --cat: var(--bronze);
+    --paddle: color-mix(in srgb, var(--bronze) 60%, var(--surface));
+    --ink: var(--charcoal);
+  }
+  .initial {
+    --cat: var(--muted);
+    --paddle: var(--second);
+    --ink: var(--charcoal);
+  }
+  .grouphead h3 i {
+    background: var(--cat);
+    width: 7px;
+    height: 7px;
+  }
+  .paddles {
+    @apply grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    @apply gap-1;
+    margin-top: 8px;
+  }
+  .paddleitem {
+    background: transparent;
+    @apply relative flex flex-col items-center justify-start text-center min-w-0;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    padding: 3px 1px 4px;
+    line-height: 1.3;
+  }
+  .paddleitem small {
+    font-size: 11px;
+    @apply text-muted;
+  }
+  .paddle {
+    height: 48px;
+    max-width: 100%;
+    @apply block flex-none;
+  }
+  .paddleshape {
+    fill: var(--paddle);
+    stroke: var(--cat);
+    stroke-width: 1;
+  }
+  .grip {
+    fill: var(--cat);
+  }
+  .paddle text {
+    fill: var(--ink);
+    font-size: 15px;
+    font-family: Inter, Arial, sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.05em;
+  }
+  .paddleitem.chosen {
+    border: 2px solid var(--deep-gold);
+    padding: 2px 0 3px;
+    background: var(--tint);
+  }
+  .tick {
+    @apply absolute;
+    right: 2px;
+    top: 2px;
+    @apply text-surface bg-gold grid place-items-center;
+    width: 12px;
+    height: 12px;
+  }
+  .dragging {
+    opacity: 0.4;
+    outline: 1px dashed var(--deep-gold);
+  }
+  .resting .paddle {
+    opacity: 0.5;
+  }
+  .racklink {
+    color: var(--gold-ink);
+    font-size: 13px;
+    font-weight: 600;
+    min-height: 44px;
+    @apply flex items-center justify-center gap-2;
+  }
+  .racklink:hover {
+    text-decoration: underline;
+  }
+  .fullrack .paddles {
+    grid-template-columns: repeat(auto-fill, minmax(106px, 1fr));
+    @apply gap-2;
+  }
+  .fullrack .paddle {
+    height: 72px;
+  }
+  .fullrack .paddleitem b {
+    font-size: 14px;
+  }
+  .fullrack .paddleitem small {
+    font-size: 12px;
+  }
+  .fullrack .rackgroup {
+    padding: 14px 20px;
+  }
+  .fullrack .grouphead h3 {
+    font-size: 17px;
+  }
+  .fullrack .grouphead small {
+    font-size: 13px;
+  }
+
+  .selection {
+    @apply fixed;
+    bottom: 16px;
+    left: calc(var(--rail) + 24px);
+    @apply gap-2;
+    z-index: 5;
+    border: 1px solid var(--champagne);
+    border-radius: 5px;
+    padding: 8px;
+    @apply bg-surface;
+    box-shadow: 0 2px 6px color-mix(in srgb, var(--charcoal) 4%, transparent);
+  }
+  .selection strong {
+    font-size: 14px;
+  }
+  .empty {
+    font-size: 14px;
+    padding: 18px 14px;
+  }
+  .paddles > .empty {
+    grid-column: 1/-1;
+    padding: 5px 0;
+  }
+  .panel {
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .activepanel {
+    @apply flex items-center justify-between gap-3;
+  }
+  .activepanel h2 {
+    margin: 6px 0;
+  }
+  .activepanel p,
+  .rules p {
+    font-size: 14px;
+  }
+  .tablewrap {
+    @apply overflow-x-auto;
+  }
+  table {
+    @apply w-full;
+    border-collapse: collapse;
+    @apply text-left;
+    font-size: 14px;
+  }
+  td,
+  th {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted-on-tint);
+  }
+  th {
+    font-size: 12px;
+    font-weight: 600;
+    @apply bg-canvas text-muted;
+  }
+  td b {
+    font-weight: 570;
+  }
+  .rowactions {
+    @apply text-right;
+  }
+  .rowactions .iconbtn {
+    border-color: transparent;
+  }
+  .tablehead {
+    margin-bottom: 12px;
+  }
+  .searchbox {
+    @apply flex items-center gap-2;
+    padding: 0 12px;
+    max-width: 400px;
+    @apply bg-surface;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    @apply text-muted;
+  }
+  .searchbox input {
+    @apply min-w-0 w-full;
+    background: transparent;
+    border: 0;
+    min-height: 44px;
+  }
+  .identity {
+    @apply gap-2.5;
+  }
+  .setup {
+    max-width: 900px;
+  }
+  .formgrid,
+  .scores {
+    @apply grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    @apply gap-3;
+  }
+  .field {
+    @apply flex flex-col;
+    gap: 5px;
+    font-size: 14px;
+    font-weight: 550;
+    @apply min-w-0;
+    margin: 10px 0;
+  }
+  .field input,
+  .field select {
+    @apply w-full;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    min-height: 44px;
+    padding: 8px 10px;
+    @apply bg-surface;
+    font-weight: 400;
+  }
+  .field select {
+    appearance: none;
+    background: var(--surface)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2377736A' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E")
+      right 10px center/16px no-repeat;
+    padding-right: 32px;
+  }
+  .option {
+    @apply flex items-center gap-2.5;
+    font-size: 14px;
+    min-height: 44px;
+    border-bottom: 1px solid var(--border);
+  }
+  .option small {
+    margin-left: auto;
+    @apply text-muted;
+  }
+  input[type="checkbox"] {
+    accent-color: var(--deep-gold);
+    width: 17px;
+    height: 17px;
+  }
+  .optionlist {
+    max-height: 245px;
+    @apply overflow-auto;
+    margin-top: 8px;
+  }
+  .rules p {
+    margin-top: 8px;
+  }
+  .formfoot {
+    @apply sticky;
+    bottom: 12px;
+    @apply bg-surface;
+    border: 1px solid var(--border);
+    padding: 10px 14px;
+    @apply flex justify-between items-center;
+    border-radius: 4px;
+  }
+  dialog {
+    max-width: min(480px, calc(100vw - 32px));
+    width: 480px;
+    max-height: 88dvh;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0;
+    @apply text-ink bg-surface;
+  }
+  dialog::backdrop {
+    background: color-mix(in srgb, var(--charcoal) 38%, transparent);
+  }
+  .modalhead {
+    @apply flex justify-between items-center gap-2;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+  }
+  .modalhead .iconbtn {
+    border: 0;
+  }
+  .modalbody {
+    padding: 16px 20px 20px;
+  }
+  .modalbody h3 {
+    margin: 14px 0 8px;
+    font-size: 16px;
+  }
+  .modalbody h3 small {
+    font-size: 12px;
+    @apply text-muted;
+    font-weight: 400;
+  }
+  .modalbody .meta {
+    margin-top: 0;
+  }
+  .dialogfoot {
+    margin-top: 16px;
+    @apply gap-2 justify-end flex-wrap;
+  }
+  .resultteams {
+    @apply grid;
+    grid-template-columns: 1fr 1fr;
+    @apply gap-2;
+  }
+  .resultteam {
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    @apply bg-surface text-left;
+    padding: 12px;
+  }
+  .resultteam b,
+  .resultteam span {
+    @apply block;
+    color: var(--muted-on-tint);
+  }
+  .resultteam span {
+    @apply text-muted;
+    font-size: 14px;
+    margin-top: 6px;
+  }
+  .resultteam[aria-pressed="true"] {
+    background: var(--tint);
+    border: 2px solid var(--deep-gold);
+    padding: 11px;
+  }
+  .divider {
+    margin: 20px 0;
+    border-top: 1px solid var(--border);
+  }
+  .error {
+    @apply text-danger;
+    font-size: 14px;
+    margin-top: 12px;
+  }
+  .error:empty {
+    @apply hidden;
+  }
+  #toast {
+    @apply fixed;
+    bottom: 78px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 12;
+    border-radius: 4px;
+    @apply bg-charcoal text-surface;
+    padding: 10px 16px;
+    max-width: 90vw;
+    font-size: 14px;
+    opacity: 0;
+    @apply pointer-events-none;
+  }
+  #toast.visible {
+    opacity: 1;
+  }
+  .loading {
+    @apply grid place-content-center gap-3;
+    min-height: 80vh;
+    @apply text-center;
+  }
+  .board {
+    max-width: 1740px;
+    margin: auto;
+    padding: 24px;
+  }
+  .boardhead {
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+  }
+  .board .courtmap {
+    height: clamp(140px, 13vw, 240px);
+  }
+  .board .rostername {
+    font-size: clamp(16px, 1.6vw, 32px);
+  }
+  .board .nextbox {
+    margin-bottom: 24px;
+  }
+  .board h2 + .rack {
+    margin-top: 12px;
+  }
+  @media (min-width: 1450px) {
+    :root {
+      --rail: 184px;
+    }
+    .content {
+      padding-top: 32px;
+    }
+    .rackgroup {
+      padding: 16px;
+    }
+    .paddle {
+      height: 58px;
+    }
+    .paddleitem b {
+      font-size: 14px;
+    }
+    .paddleitem small {
+      font-size: 12px;
+    }
+    .court-head {
+      padding: 18px;
+    }
+    .rostername {
+      font-size: 16px;
+    }
+    .courtfoot {
+      padding: 10px 16px;
+    }
+    .workspace {
+      @apply gap-6;
+    }
+  }
+  @media (max-width: 1199px) {
+    :root {
+      --rail: 84px;
+    }
+    .brandlink {
+      @apply justify-center;
+      padding: 0;
+    }
+    .brandlink .brand {
+      font-size: 0;
+      gap: 0;
+    }
+    .brandlink img {
+      width: 34px;
+      height: 34px;
+    }
+    .rail nav {
+      padding: 18px 4px;
+    }
+    .rail nav a {
+      @apply flex-col justify-center gap-1;
+      font-size: 11px;
+      padding: 8px 1px;
+    }
+    .railfoot {
+      @apply justify-center;
+    }
+    .railfoot > div {
+      @apply hidden;
+    }
+    .workspace {
+      grid-template-columns: minmax(0, 1fr) 252px;
+      gap: 14px;
+    }
+    .teams {
+      padding: 12px;
+    }
+    .courtmap {
+      margin: 0 12px;
+      padding: 9px;
+    }
+    .court-head {
+      padding: 12px;
+    }
+    .courtfoot {
+      padding: 4px 8px;
+    }
+    .courtgrid {
+      @apply gap-2.5;
+    }
+  }
+  @media (max-width: 1000px) {
+    .workspace {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .rackside {
+      @apply static;
+    }
+    .rackside .rack {
+      @apply grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .rackhead,
+    .racklink {
+      grid-column: 1/-1;
+    }
+    .rackside .rackgroup:nth-child(even) {
+      border-right: 1px solid var(--border);
+    }
+    .courtmap {
+      height: 145px;
+    }
+    .content {
+      padding: 20px 20px 90px;
+    }
+    .selection {
+      left: calc(var(--rail) + 12px);
+    }
+  }
+  @media (max-width: 700px) {
+    :root {
+      --rail: 0px;
+    }
+    .rail {
+      inset: auto 0 0;
+      @apply w-full;
+      border: 0;
+      border-top: 1px solid var(--border);
+      padding-bottom: env(safe-area-inset-bottom);
+      @apply bg-surface;
+    }
+    .brandlink,
+    .railfoot {
+      @apply hidden;
+    }
+    .rail nav {
+      @apply grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+      padding: 0;
+    }
+    .rail nav a {
+      border-left: none;
+      border-top: 2px solid transparent;
+      min-height: 56px;
+      font-size: 11px;
+    }
+    .rail nav a[aria-current="page"] {
+      border-top-color: var(--deep-gold);
+      @apply bg-surface;
+    }
+    .shell {
+      margin: 0;
+    }
+    .top {
+      height: 56px;
+      padding: 0 16px;
+    }
+    .top .crumb {
+      font-size: 12px;
+    }
+    .profile {
+      font-size: 12px;
+    }
+    .profile small {
+      font-size: 11px;
+    }
+    .profile .avatar {
+      width: 30px;
+      height: 30px;
+    }
+    .content {
+      padding: 20px 16px 138px;
+    }
+    .title-row {
+      @apply items-start flex-wrap gap-3;
+      margin-bottom: 16px;
+    }
+    .title-row .actions {
+      @apply flex-wrap;
+    }
+    .title-row .actions:empty {
+      @apply hidden;
+    }
+    h1 {
+      font-size: 32px;
+    }
+    .meta {
+      @apply gap-2.5;
+      font-size: 12px;
+    }
+    .metrics {
+      padding: 12px 0;
+      @apply grid;
+      grid-template-columns: 1fr 1fr;
+      margin-bottom: 14px;
+      row-gap: 12px;
+    }
+    .metrics > div {
+      padding: 0 12px;
+    }
+    .metrics > div:nth-child(even) {
+      border-right: 0;
+    }
+    .metrics strong {
+      font-size: 27px;
+    }
+    .metriclabel {
+      font-size: 12px;
+    }
+    .courtgrid {
+      grid-template-columns: 1fr;
+    }
+    .courtmap {
+      height: 140px;
+    }
+    .court-head {
+      padding: 14px;
+    }
+    .teams {
+      padding: 14px;
+    }
+    .courtfoot {
+      padding: 6px 12px;
+    }
+    .sectiontitle {
+      margin-bottom: 8px;
+    }
+
+    .selection {
+      bottom: calc(58px + env(safe-area-inset-bottom));
+      left: 0;
+      right: 0;
+      border-radius: 0;
+      @apply flex-wrap gap-1;
+      padding: 6px 8px;
+    }
+    .selection .btn {
+      font-size: 12px;
+      padding: 7px;
+    }
+
+    .selection strong {
+      font-size: 12px;
+    }
+    .rackside .rack {
+      @apply block;
+    }
+    .rackside .rackgroup:nth-child(even) {
+      border-right: 0;
+    }
+    .paddle {
+      height: 54px;
+    }
+    .fullrack .paddles {
+      grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+    }
+    .fullrack .rackgroup {
+      padding: 12px;
+    }
+    .nextfoot {
+      padding: 8px;
+    }
+    .nextfoot .btn {
+      font-size: 13px;
+      padding: 8px;
+    }
+    .tablewrap:not(.directory) td,
+    .tablewrap:not(.directory) th {
+      padding: 10px;
+      min-width: 80px;
+    }
+    .directory table,
+    .directory tbody,
+    .directory tr {
+      @apply block;
+    }
+    .directory thead {
+      @apply hidden;
+    }
+    .directory tbody tr {
+      @apply relative flex flex-wrap items-center;
+      padding: 10px 8px;
+      gap: 5px;
+      border-bottom: 1px solid var(--border);
+    }
+    .directory td {
+      border: 0;
+      padding: 0;
+      font-size: 12px;
+      @apply text-muted;
+    }
+    .directory td:first-child {
+      @apply w-full;
+      padding-right: 85px;
+    }
+    .directory td:nth-child(2) {
+      margin-left: 44px;
+    }
+    .directory td:nth-child(2):after {
+      content: " sessions ·";
+    }
+    .directory td:nth-child(3):after {
+      content: " games";
+    }
+    .directory td:nth-child(4) {
+      margin-left: 5px;
+    }
+    .directory .rowactions {
+      @apply absolute;
+      top: 10px;
+      right: 2px;
+    }
+    .directory td b {
+      @apply text-ink;
+      font-size: 14px;
+    }
+    .formgrid {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    .scores {
+      grid-template-columns: 1fr 1fr;
+      @apply gap-2;
+    }
+    .formfoot {
+      bottom: 62px;
+    }
+    .activepanel {
+      @apply items-start flex-col;
+    }
+    .panel {
+      padding: 14px;
+    }
+    .activity > div {
+      font-size: 13px;
+    }
+    dialog {
+      @apply w-full;
+      max-width: 100%;
+      margin: auto 0 0;
+      border-radius: 6px 6px 0 0;
+      max-height: 90dvh;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    #toast {
+      bottom: 135px;
+    }
+    .board {
+      padding: 16px;
+    }
+    .boardhead {
+      font-size: 12px;
+    }
+    .board .title-row {
+      margin-bottom: 12px;
+    }
+    .board .courtmap {
+      height: 120px;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes enter-surface {
+      from {
+        opacity: 0;
+        translate: 0 var(--entry-distance, 6px);
+      }
+      to {
+        opacity: 1;
+        translate: 0 0;
+      }
+    }
+    @keyframes fade-in {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+    @keyframes confirm-pick {
+      from {
+        opacity: 0;
+        scale: 0.72;
+      }
+      to {
+        opacity: 1;
+        scale: 1;
+      }
+    }
+    @keyframes take-position {
+      from {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.82);
+      }
+      to {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+      }
+    }
+
+    .btn,
+    .iconbtn,
+    .paddleitem,
+    .resultteam {
+      transition: background-color 120ms, border-color 120ms;
+    }
+    .paddleitem .paddle {
+      transform-origin: center 82%;
+      transition: transform 160ms ease-out;
+    }
+    .paddleitem.chosen .paddle {
+      transform: translateY(-2px) rotate(-5deg);
+    }
+    .tick {
+      animation: confirm-pick 140ms ease-out;
+    }
+    .selection,
+    #toast.visible {
+      animation: enter-surface 160ms ease-out;
+    }
+
+    dialog[open] {
+      animation: enter-surface 180ms ease-out;
+    }
+    dialog[open]::backdrop {
+      animation: fade-in 160ms ease-out;
+    }
+    .modalbody {
+      animation: fade-in 140ms ease-out;
+    }
+    @media (max-width: 700px) {
+      dialog[open] {
+        --entry-distance: 18px;
+      }
+    }
+
+    .courtmap {
+      transition: opacity 180ms ease-out;
+    }
+    .marker {
+      animation: take-position 200ms ease-out;
+    }
+    .nextpair > div {
+      animation: enter-surface 180ms ease-out;
+    }
+  }
+  .headeractions {
+    @apply flex items-center gap-5;
+  }
+  .mobilebrand {
+    @apply hidden;
+  }
+  .top {
+    @apply sticky;
+    top: 0;
+    z-index: 4;
+  }
+  .rackside {
+    top: 84px;
+  }
+  .paddleitem:disabled {
+    opacity: 0.48;
+    cursor: default;
+  }
+  .paddleitem:disabled:hover {
+    border-color: transparent;
+    background: transparent;
+  }
+  .rostername small {
+    font-size: 0.7em;
+    @apply text-muted whitespace-nowrap;
+  }
+  @media (max-width: 700px) {
+    .mobilebrand {
+      @apply inline-flex items-center;
+      min-height: 44px;
+    }
+    .mobilebrand .brand {
+      font-size: 23px;
+    }
+    .mobilebrand img {
+      width: 26px;
+      height: 26px;
+    }
+    .top .crumb {
+      @apply hidden;
+    }
+    .top .headeractions {
+      @apply gap-2.5;
+    }
+    .top .profile > span:last-child {
+      @apply hidden;
+    }
+    .headeractions .btn {
+      min-height: 44px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+    .fullrack .grouphead small {
+      font-size: 12px;
+    }
+    .content {
+      padding-bottom: 100px;
+    }
+  }
+  .board-layout {
+    @apply grid;
+    grid-template-columns: minmax(0, 1fr);
+    @apply gap-5 items-start;
+  }
+  .boardqueue {
+    border: 1px solid var(--border);
+    @apply bg-surface;
+    border-radius: var(--radius);
+    @apply overflow-hidden;
+  }
+  .boardgroup {
+    padding: 10px 14px;
+  }
+  .boardgroup + .boardgroup {
+    border-top: 1px solid var(--border);
+  }
+  .boardgroup ol {
+    padding: 0;
+    list-style: none;
+    margin: 6px 0 0;
+  }
+  .boardgroup li {
+    @apply grid;
+    grid-template-columns: 22px minmax(0, 1fr) auto 32px;
+    @apply items-baseline gap-1.5;
+    padding: 5px 0;
+    font-size: 15px;
+  }
+  .boardgroup li b {
+    font-weight: 550;
+  }
+  .boardgroup li small,
+  .boardgroup .position {
+    @apply text-muted;
+    font-size: 12px;
+  }
+  .boardgroup li small:last-child {
+    @apply text-right;
+  }
+  @media (min-width: 1100px) {
+    .board-layout {
+      grid-template-columns: minmax(0, 1fr) minmax(320px, 30%);
+    }
+    .board .nextpair b {
+      font-size: clamp(16px, 1.2vw, 24px);
+    }
+    .board .matchtime,
+    .board .nextteams .cap,
+    .board .teamlabel {
+      font-size: clamp(14px, 1vw, 20px);
+    }
+    .board .nextpair .paddle {
+      height: 64px;
+    }
+    .boardgroup li {
+      font-size: clamp(16px, 1.2vw, 24px);
+    }
+    .boardgroup li small,
+    .boardgroup .position {
+      font-size: clamp(13px, 1vw, 20px);
+    }
+    .boardgroup .grouphead h3 {
+      font-size: clamp(16px, 1.2vw, 24px);
+    }
+  }
+  .access {
+    @apply grid place-items-center;
+    min-height: 100dvh;
+    padding: 16px;
+  }
+  .access .panel {
+    width: min(100%, 420px);
+    padding: 24px;
+  }
+  .access .cap {
+    margin: 24px 0 8px;
+  }
+  .access h1 {
+    font-size: 30px;
+    margin-bottom: 12px;
+  }
+  .access .btn {
+    @apply w-full;
+    margin-top: 16px;
+  }
+  .accountbutton {
+    background: transparent;
+    border: 0;
+    @apply text-left;
+    min-height: 44px;
+    padding: 0;
+    @apply text-ink;
+  }
+  .accountbutton:hover,
+  .historylink:hover {
+    text-decoration: underline;
+  }
+  .historylink {
+    padding: 4px 0;
+    border: 0;
+    white-space: normal;
+    @apply text-left;
+    color: var(--gold-ink);
+  }
+  .matchrecord {
+    padding: 12px 0;
+    border-top: 1px solid var(--border);
+  }
+  .matchrecord p {
+    font-size: 14px;
+  }
+  .matchrecord small {
+    @apply text-muted;
+    font-size: 12px;
+  }
+  .activepanel .actions {
+    @apply flex-wrap;
+  }
+}
+@layer components {
+  .dialog-close {
+    @apply absolute;
+    top: 12px;
+    right: 16px;
+    border: 0;
+  }
+  dialog #dialogtitle {
+    @apply border-b border-border;
+    border-bottom-style: solid;
+    padding: 22px 72px 18px 20px;
+  }
+}

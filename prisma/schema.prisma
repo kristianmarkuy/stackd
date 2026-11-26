@@ -1,0 +1,61 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum AccountRole {
+  organizer
+  queue_master
+}
+
+model ClubState {
+  id       Int     @id
+  revision BigInt
+  current  String
+  undo     String?
+
+  @@map("club_state")
+}
+
+model Account {
+  id           Int         @id @default(autoincrement())
+  username     String      @unique
+  name         String
+  role         AccountRole
+  salt         String
+  passwordHash String      @map("password_hash")
+  logins       Login[]
+  matches      Match[]
+
+  @@map("accounts")
+}
+
+model Login {
+  tokenHash String  @id @map("token_hash")
+  accountId Int     @map("account_id")
+  expires   BigInt
+  account   Account @relation(fields: [accountId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("logins")
+}
+
+model Match {
+  revision   BigInt  @id
+  sessionId  String  @map("session_id")
+  court      Int
+  started    BigInt
+  finished   BigInt
+  winner     Int
+  scoreA     Int?    @map("score_a")
+  scoreB     Int?    @map("score_b")
+  players    String
+  recordedBy Int     @map("recorded_by")
+  recorder   Account @relation(fields: [recordedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([sessionId, revision(sort: Desc)], map: "matches_by_session")
+  @@map("matches")
+}
