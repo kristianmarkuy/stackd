@@ -1,3 +1,4 @@
+import { labelNamesakes, playerName } from "./lib/player-identity.js";
 import { PrismaClient } from "@prisma/client";
 import { execFile } from "node:child_process";
 import {
@@ -119,8 +120,10 @@ export async function readState(db) {
   // Board polling only needs to know whether a previous snapshot exists.
   const [row] =
     await db.$queryRaw`SELECT revision, current, undo IS NOT NULL AS can_undo FROM club_state WHERE id=1`;
+  const state = JSON.parse(row.current);
   return {
-    ...JSON.parse(row.current),
+    ...state,
+    directory: labelNamesakes(state.directory),
     revision: Number(row.revision),
     canUndo: Boolean(row.can_undo),
   };
@@ -150,10 +153,11 @@ export async function saveAction(db, action, accountId, now = Date.now()) {
       action.type === "finish" &&
       session?.courts.find((c) => c.number === action.court);
     const started = court?.start;
+    const roster = court && new Map(labelNamesakes(current.directory).map((person) => [person.id, person]));
     const players = court
       ? court.ids.map((id) => ({
           id,
-          name: current.directory.find((p) => p.id === id).name,
+          name: playerName(roster.get(id)),
         }))
       : [];
     try {

@@ -85,3 +85,22 @@ test("returning players retain their completed games and attendance", () => {
   apply(db, { type: "end" }, now + 10000);
   assert.equal(db.history[0].attendance, 20);
 });
+
+test("optional skill tags persist across edits and preserve latecomer priority", () => {
+  const db = seed(now);
+  const profile = { type: "member", name: "Sam", member: true };
+  apply(db, { ...profile, skillLevel: "Intermediate" });
+  const sam = db.directory.at(-1);
+  apply(db, { ...profile, id: sam.id, name: "Sam R." });
+  assert.equal(sam.skillLevel, "Intermediate");
+  apply(db, { ...profile, id: sam.id, skillLevel: "" });
+  assert.equal(sam.skillLevel, null);
+
+  const guest = { type: "join", name: "Guest", skillLevel: "Beginner" };
+  assert.throws(() => apply(db, { ...guest, skillLevel: "Other" }), /valid skill level/);
+  assert.ok(!db.directory.some((person) => person.name === guest.name));
+  apply(db, guest, now);
+  const person = db.directory.at(-1);
+  assert.equal(person.skillLevel, "Beginner");
+  assert.equal(db.session.players.find((player) => player.id === person.id).category, "Priority");
+});

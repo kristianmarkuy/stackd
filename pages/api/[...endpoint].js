@@ -85,7 +85,7 @@ export default async function handle(req, res) {
         session: { id, name, venue, start, courts, players, override },
         directory: directory
           .filter((p) => ids.has(p.id))
-          .map(({ id, name, nick }) => ({ id, name, nick })),
+          .map(({ id, name, nick, displayName }) => ({ id, name, nick, displayName })),
         revision,
       });
     }

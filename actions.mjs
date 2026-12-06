@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { waiting, occupied } from "./lib/matchmaking.js";
+import { skillLevels } from "./lib/skill-levels.js";
+import { nameKey, namesakes, labelNamesakes, playerName } from "./lib/player-identity.js";
 const check = (ok, text) => {
   if (!ok) throw new Error(text);
 };
@@ -10,21 +12,36 @@ const field = (v, label) => {
   );
   return v.trim();
 };
+function readSkillLevel(value) {
+  if (value == null || value === "") return null;
+  check(skillLevels.includes(value), "Choose a valid skill level.");
+  return value;
+}
 function fresh(id, category, now) {
   return { id, category, games: 0, since: now, break: false };
 }
 export function apply(db, a, now = Date.now()) {
   const s = db.session,
     person = (id) => db.directory.find((p) => p.id === id);
-  const createMember = () => {
+  function profileFields(previous) {
     const name = field(a.name, "player name");
+    const nick = String(a.nick || "").trim().slice(0, 50);
+    const unchanged = previous && nameKey(name) === nameKey(previous.name) &&
+      nameKey(nick) === nameKey(previous.nick);
+    if (!unchanged) {
+      const matches = namesakes(db.directory, name, previous?.id);
+      if (matches.length) {
+        check(nick && matches.every((other) => nameKey(other.nick) !== nameKey(nick)),
+          "This name is already in the directory. Select the existing player or enter a distinct nickname for a different person.");
+      }
+    }
+    return { name, nick, member: !!a.member };
+  }
+  const createMember = () => {
     const p = {
       id: randomUUID(),
-      name,
-      nick: String(a.nick || "")
-        .trim()
-        .slice(0, 50),
-      member: !!a.member,
+      ...profileFields(),
+      skillLevel: readSkillLevel(a.skillLevel),
       attended: 0,
       total: 0,
     };
@@ -36,11 +53,8 @@ export function apply(db, a, now = Date.now()) {
       const p = person(a.id);
       check(p, "Player was removed.");
       Object.assign(p, {
-        name: field(a.name, "player name"),
-        nick: String(a.nick || "")
-          .trim()
-          .slice(0, 50),
-        member: !!a.member,
+        ...profileFields(p),
+        ...(Object.hasOwn(a, "skillLevel") && { skillLevel: readSkillLevel(a.skillLevel) }),
       });
     } else createMember();
     return;
@@ -166,7 +180,7 @@ export function apply(db, a, now = Date.now()) {
       s.players.push(fresh(p.id, "Priority", now));
       p.attended++;
     }
-    event(p.name + " joined the queue");
+    event(playerName(labelNamesakes(namesakes(db.directory, p.name)).find((person) => person.id === p.id)) + " joined the queue");
     return;
   }
   if (["break", "resume", "remove"].includes(a.type)) {
