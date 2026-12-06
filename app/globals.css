@@ -47,6 +47,12 @@
     --ease-entry: cubic-bezier(.16, 1, .3, 1);
     --radius: 1rem;
     --rail: 168px;
+    --page-gutter: 24px;
+    --section-gap: 24px;
+    --panel-inset: 20px;
+    --court-inset: 16px;
+    --field-height: 44px;
+    --row-action-gap: 8px;
     accent-color: var(--gold-ink);
   }
   :root[data-theme="light"] { color-scheme: light; }
@@ -284,7 +290,7 @@
     @apply bg-surface;
     border-bottom: 1px solid var(--border);
     @apply flex items-center justify-between;
-    padding: 0 24px;
+    padding-inline: var(--page-gutter);
   }
   .crumb,
   .profile,
@@ -331,11 +337,11 @@
   .content {
     max-width: 1800px;
     margin: 0 auto;
-    padding: 26px 24px 90px;
+    padding: var(--section-gap) var(--page-gutter) 90px;
   }
   .title-row {
     @apply flex items-center justify-between gap-4;
-    margin-bottom: 24px;
+    margin-bottom: var(--section-gap);
   }
   .eyeline {
     margin-bottom: 9px;
@@ -402,7 +408,7 @@
     @apply bg-surface;
     border-radius: var(--radius);
     padding: 16px 0;
-    margin-bottom: 24px;
+    margin-bottom: var(--section-gap);
   }
   .metrics > div {
     flex: 1;
@@ -483,7 +489,7 @@
     @apply overflow-hidden;
   }
   .court-head {
-    padding: 14px 16px;
+    padding: 16px var(--court-inset) 12px;
   }
   .court-head h3 {
     font-size: 1.375rem;
@@ -502,7 +508,7 @@
   .courtmap {
     height: clamp(112px, 10.6vw, 164px);
     @apply bg-secondary;
-    margin: 0 16px;
+    margin-inline: var(--court-inset);
     @apply grid place-items-center;
     padding: 10px 18px;
     border: 1px solid var(--border);
@@ -578,7 +584,7 @@
   .teams {
     @apply grid;
     grid-template-columns: 1fr 1fr;
-    padding: 16px;
+    padding: 16px var(--court-inset);
     @apply gap-2;
   }
   .team {
@@ -607,7 +613,7 @@
   }
   .courtfoot {
     border-top: 1px solid var(--border);
-    padding: 6px 12px;
+    padding: 8px var(--court-inset);
   }
   .matchtime {
     @apply gap-1.5 text-muted;
@@ -878,12 +884,15 @@
     font-size: 14px;
     padding: 18px 14px;
   }
+  .court-card > .empty {
+    padding: 16px var(--court-inset);
+  }
   .paddles > .empty {
     grid-column: 1/-1;
     padding: 5px 0;
   }
   .panel {
-    padding: 20px;
+    padding: var(--panel-inset);
     margin-bottom: 16px;
   }
   .activepanel {
@@ -920,10 +929,13 @@
     font-weight: 570;
   }
   .rowactions {
-    @apply text-right;
+    @apply text-right whitespace-nowrap;
   }
   .rowactions .iconbtn {
     border-color: transparent;
+  }
+  .rowactions .iconbtn + .iconbtn {
+    margin-inline-start: var(--row-action-gap);
   }
   .tablehead {
     margin-bottom: 12px;
@@ -968,7 +980,7 @@
     @apply w-full;
     border: 1px solid var(--border);
     border-radius: 4px;
-    min-height: 44px;
+    min-height: var(--field-height);
     padding: 8px 10px;
     @apply bg-surface;
     font-weight: 400;
@@ -989,6 +1001,14 @@
   .option small {
     margin-left: auto;
     @apply text-muted;
+  }
+  .member-option {
+    align-self: end;
+    min-height: var(--field-height);
+    margin-block: 10px;
+    padding-inline: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
   }
   input[type="checkbox"] {
     accent-color: var(--deep-gold);
@@ -1026,14 +1046,14 @@
   }
   .modalhead {
     @apply flex justify-between items-center gap-2;
-    padding: 14px 18px;
+    padding: 12px var(--panel-inset);
     border-bottom: 1px solid var(--border);
   }
   .modalhead .iconbtn {
     border: 0;
   }
   .modalbody {
-    padding: 16px 20px 20px;
+    padding: 16px var(--panel-inset) var(--panel-inset);
   }
   .modalbody h3 {
     margin: 14px 0 8px;
@@ -1114,12 +1134,12 @@
   .board {
     max-width: 1740px;
     margin: auto;
-    padding: 24px;
+    padding: var(--page-gutter);
   }
   .boardhead {
     padding-bottom: 20px;
     border-bottom: 1px solid var(--border);
-    margin-bottom: 24px;
+    margin-bottom: var(--section-gap);
   }
   .board .courtmap {
     height: clamp(140px, 13vw, 240px);
@@ -1152,14 +1172,8 @@
     .paddleitem small {
       font-size: 12px;
     }
-    .court-head {
-      padding: 18px;
-    }
     .rostername {
       font-size: 16px;
-    }
-    .courtfoot {
-      padding: 10px 16px;
     }
     .workspace {
       @apply gap-6;
@@ -1168,6 +1182,7 @@
   @media (max-width: 1199px) {
     :root {
       --rail: 84px;
+      --court-inset: 12px;
     }
     .brandlink {
       @apply justify-center;
@@ -1199,24 +1214,18 @@
       grid-template-columns: minmax(0, 1fr) 252px;
       gap: 14px;
     }
-    .teams {
-      padding: 12px;
-    }
     .courtmap {
-      margin: 0 12px;
-      padding: 9px;
-    }
-    .court-head {
-      padding: 12px;
-    }
-    .courtfoot {
-      padding: 4px 8px;
+      padding: 8px;
     }
     .courtgrid {
       @apply gap-2.5;
     }
   }
   @media (max-width: 1000px) {
+    :root {
+      --page-gutter: 20px;
+      --section-gap: 20px;
+    }
     .workspace {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -1237,9 +1246,6 @@
     .courtmap {
       height: 145px;
     }
-    .content {
-      padding: 20px 20px 90px;
-    }
     .selection {
       left: calc(var(--rail) + 12px);
     }
@@ -1247,6 +1253,10 @@
   @media (max-width: 700px) {
     :root {
       --rail: 0px;
+      --page-gutter: 16px;
+      --section-gap: 16px;
+      --panel-inset: 16px;
+      --court-inset: 16px;
     }
     .rail {
       inset: auto 0 0;
@@ -1281,7 +1291,7 @@
     }
     .top {
       height: 56px;
-      padding: 0 16px;
+      gap: 4px;
     }
     .top .crumb {
       font-size: 12px;
@@ -1297,11 +1307,10 @@
       height: 30px;
     }
     .content {
-      padding: 20px 16px 138px;
+      padding-bottom: calc(100px + env(safe-area-inset-bottom));
     }
     .title-row {
       @apply items-start flex-wrap gap-3;
-      margin-bottom: 16px;
     }
     .title-row .actions {
       @apply flex-wrap;
@@ -1322,7 +1331,6 @@
       padding: 12px 0;
       @apply grid;
       grid-template-columns: 1fr 1fr;
-      margin-bottom: 14px;
       row-gap: 12px;
     }
     .metrics > div {
@@ -1342,15 +1350,6 @@
     }
     .courtmap {
       height: 140px;
-    }
-    .court-head {
-      padding: 14px;
-    }
-    .teams {
-      padding: 14px;
-    }
-    .courtfoot {
-      padding: 6px 12px;
     }
     .sectiontitle {
       margin-bottom: 8px;
@@ -1421,7 +1420,7 @@
     }
     .directory td:first-child {
       @apply w-full;
-      padding-right: 85px;
+      padding-inline-end: calc(88px + var(--row-action-gap));
     }
     .directory td:nth-child(2) {
       margin-left: 44px;
@@ -1458,9 +1457,6 @@
     .activepanel {
       @apply items-start flex-col;
     }
-    .panel {
-      padding: 14px;
-    }
     .activity > div {
       font-size: 13px;
     }
@@ -1474,9 +1470,6 @@
     }
     #toast {
       bottom: 135px;
-    }
-    .board {
-      padding: 16px;
     }
     .boardhead {
       font-size: 12px;
@@ -1622,9 +1615,6 @@
     .top .crumb {
       @apply hidden;
     }
-    .top .headeractions {
-      @apply gap-2.5;
-    }
     .top .profile > span:last-child {
       @apply hidden;
     }
@@ -1635,9 +1625,6 @@
     }
     .fullrack .grouphead small {
       font-size: 12px;
-    }
-    .content {
-      padding-bottom: 100px;
     }
   }
   .board-layout {
@@ -1948,10 +1935,8 @@
   .metrics, .panel, .rack, .nextbox, .tablewrap, .boardqueue, .court-card {
     border-radius: 1.5rem;
   }
-  .metrics { padding-block: 1.15rem; }
   .metrics > div { border-color: var(--glass-border); }
   .rackhead, .boardqueue .rackhead { background: transparent; }
-  .court-head { padding: 1.05rem 1.1rem .85rem; }
   .courtmap {
     border-radius: 1rem;
     background: light-dark(#eae5dc, #201e1c);
@@ -1993,36 +1978,47 @@
     color: var(--text);
   }
   .appearance-glyph {
-    position: absolute; left: .8rem; pointer-events: none;
+    position: absolute; inset-inline-start: 10px; pointer-events: none;
     width: 1rem; height: 1rem; overflow: hidden;
     border-radius: 50%; border: 1.5px solid currentColor;
   }
   .appearance-glyph::after { content: ""; display: block; width: 50%; height: 100%; background: currentColor; }
+  .appearance-control::after {
+    content: "";
+    position: absolute;
+    inset-inline-end: 12px;
+    width: 6px;
+    height: 6px;
+    border-inline-end: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: translateY(-2px) rotate(45deg);
+    pointer-events: none;
+  }
   .appearance-control select {
-    position: relative; cursor: pointer; min-height: 42px;
-    padding: 0 .5rem 0 2.1rem;
+    appearance: none;
+    cursor: pointer;
+    min-height: calc(var(--field-height) - 2px);
+    padding-inline: 34px 28px;
     color: inherit; background: transparent; border: 0; border-radius: inherit; font-size: .8rem;
   }
+  .appearance-control:has(select:focus-visible) { outline: 3px solid var(--gold-ink); outline-offset: 2px; }
   select option { color: var(--text); background-color: var(--surface); }
   dialog::backdrop { background: rgb(0 0 0 / .50); backdrop-filter: blur(5px); }
   @media (max-width: 700px) {
-    .headeractions { gap: .375rem; }
-    .top { padding-inline: .65rem; gap: .3rem; }
+    .top .headeractions { gap: 6px; }
     .appearance-control { width: 44px; height: 44px; justify-content: center; }
-    .appearance-glyph { left: auto; }
-    .appearance-control select { position: absolute; inset: 0; width: 100%; opacity: 0; }
-    .appearance-control:focus-within { outline: 3px solid var(--gold-ink); outline-offset: 2px; }
+    .appearance-control::after { inset-inline-end: 8px; }
+    .appearance-control select { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; opacity: 0; }
     .rail nav a { border-radius: 0; }
-    .title-row { padding: 1.4rem; }
-    .title-row .actions { flex-wrap: wrap; }
+    .title-row { padding: 20px; }
     .title-row::before { opacity: .075; }
     .board-tools { gap: .5rem; }
     .board-tools b { font-size: .82rem; }
     dialog { border-radius: 1.5rem 1.5rem 0 0; }
-    .metrics { padding-block: .9rem; }
     .selection { border-radius: 1rem 1rem 0 0; }
   }
-  @media (max-width: 360px) {
+  @media (max-width: 380px) {
+    :root { --page-gutter: 12px; }
     .top .mobilebrand .brand { font-size: 18px; }
     .top .primary { padding-inline: .5rem; }
   }

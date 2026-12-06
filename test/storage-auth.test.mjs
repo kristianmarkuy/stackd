@@ -167,7 +167,7 @@ test("existing SQLite users, tokens, snapshots and results survive baselining", 
     await legacy.$queryRaw`PRAGMA journal_mode = WAL`;
     const migration = readFileSync(
       new URL(
-        "../prisma/migrations/20261126000000_initial/migration.sql",
+        "../prisma/sqlite/migrations/20261126000000_initial/migration.sql",
         import.meta.url
       ),
       "utf8"

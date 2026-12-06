@@ -142,7 +142,7 @@ function Member({ db, kind, values, mutate, open, close }) {
             }} />
           <SkillLevelField value={player?.skillLevel} />
           {!guest && (
-            <label className="option">
+            <label className="option member-option">
               <input
                 name="member"
                 type="checkbox"

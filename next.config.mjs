@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 const config = {
   poweredByHeader: false,
+  serverExternalPackages: ["@stackd/postgres-client"],
   outputFileTracingExcludes: {
     "/*": [".data/**/*", "**/*.sqlite", "**/*.sqlite-wal", "**/*.sqlite-shm"],
   },

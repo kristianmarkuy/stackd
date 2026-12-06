@@ -1,4 +1,6 @@
 import { labelNamesakes, playerName } from "./lib/player-identity.js";
+import postgresClient from "@stackd/postgres-client";
+import { postgresUrl } from "./lib/postgres-url.mjs";
 import { PrismaClient } from "@prisma/client";
 import { execFile } from "node:child_process";
 import {
@@ -18,7 +20,7 @@ import { apply } from "./actions.mjs";
 
 const run = promisify(execFile);
 const projectRequire = createRequire(path.join(process.cwd(), "package.json"));
-const schema = path.join(process.cwd(), "prisma", "schema.prisma");
+const schema = path.join(process.cwd(), "prisma", "sqlite", "schema.prisma");
 const baseline = "20261126000000_initial";
 
 export class RequestError extends Error {
@@ -29,7 +31,10 @@ export class RequestError extends Error {
 }
 
 export function transaction(db, work) {
-  return db.$transaction(work, { maxWait: 10_000, timeout: 10_000 });
+  return db.$transaction(async (tx) => {
+    if (db.lockClub) await db.lockClub(tx);
+    return work(tx);
+  }, { maxWait: 10_000, timeout: 10_000 });
 }
 
 async function migrate(db, databaseUrl) {
@@ -42,7 +47,7 @@ async function migrate(db, databaseUrl) {
     run(process.execPath, [cli, "migrate", ...args, "--schema", schema], {
       env: {
         ...process.env,
-        DATABASE_URL: databaseUrl,
+        SQLITE_DATABASE_URL: databaseUrl,
         PRISMA_HIDE_UPDATE_MESSAGE: "1",
       },
     });
@@ -66,6 +71,26 @@ async function migrate(db, databaseUrl) {
     await migrateCli("resolve", "--applied", baseline);
   }
   await migrateCli("deploy");
+}
+
+export async function openPostgresClub(uri) {
+  const db = new postgresClient.PrismaClient({ datasourceUrl: postgresUrl(uri, "DATABASE_URL") }).$extends({
+    client: {
+      async lockClub(tx) {
+        // Serialize state changes and first-organizer setup across app processes.
+        await tx.$queryRaw`SELECT id FROM stackd.club_state WHERE id = 1 FOR UPDATE`;
+      },
+    },
+  });
+  try {
+    // ON CONFLICT handles simultaneous first starts without overwriting a live session.
+    await db.$executeRaw`INSERT INTO stackd.club_state (id, revision, "current")
+      VALUES (1, 1, ${JSON.stringify(seed())}) ON CONFLICT (id) DO NOTHING`;
+    return db;
+  } catch (error) {
+    await db.$disconnect();
+    throw error;
+  }
 }
 
 export async function openClub(dir) {
@@ -118,8 +143,9 @@ export async function openClub(dir) {
 
 export async function readState(db) {
   // Board polling only needs to know whether a previous snapshot exists.
-  const [row] =
-    await db.$queryRaw`SELECT revision, current, undo IS NOT NULL AS can_undo FROM club_state WHERE id=1`;
+  const [row] = db.lockClub
+    ? await db.$queryRaw`SELECT revision, "current", undo IS NOT NULL AS can_undo FROM stackd.club_state WHERE id=1`
+    : await db.$queryRaw`SELECT revision, "current", undo IS NOT NULL AS can_undo FROM club_state WHERE id=1`;
   const state = JSON.parse(row.current);
   return {
     ...state,
