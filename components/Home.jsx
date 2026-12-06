@@ -16,17 +16,11 @@ export default function Home({ db, open }) {
       history.reduce((sum, entry) => sum + entry.matches, 0),
     ],
   ];
-  const historyButton = (entry, active) => (
-    <Button
-      icon="history"
-      className={active ? "" : "historylink"}
-      data-act="history"
-      data-val={entry.id}
-      onClick={() => open("history", { id: entry.id })}
-    >
-      {active ? "Match history" : entry.name}
-    </Button>
-  );
+  const historyAction = (id) => ({
+    "data-act": "history",
+    "data-val": id,
+    onClick: () => open("history", { id }),
+  });
   return (
     <>
       <PageHeading
@@ -67,7 +61,9 @@ export default function Home({ db, open }) {
             </p>
           </div>
           <div className="actions">
-            {historyButton(session, true)}
+            <Button icon="history" {...historyAction(session.id)}>
+              Match history
+            </Button>
             <Link className="btn primary" href="/live">
               Resume session
             </Link>
@@ -93,7 +89,12 @@ export default function Home({ db, open }) {
             {history.map((entry, index) => (
               <tr key={entry.id || index}>
                 <td>
-                  {entry.id ? historyButton(entry, false) : <b>{entry.name}</b>}
+                  {entry.id ? (
+                    <button type="button" className="historylink" {...historyAction(entry.id)}>
+                      {entry.name}
+                      <Icon name="history" size={16} />
+                    </button>
+                  ) : <b>{entry.name}</b>}
                   <small>{entry.venue}</small>
                 </td>
                 <td>

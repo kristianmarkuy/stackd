@@ -1726,11 +1726,15 @@
     text-decoration: underline;
   }
   .historylink {
-    padding: 4px 10px;
-    border: 0;
-    white-space: normal;
-    @apply text-left;
+    @apply inline-flex items-center gap-2 text-left;
+    min-height: 24px;
+    max-width: 100%;
+    font-weight: 570;
+    overflow-wrap: anywhere;
     color: var(--gold-ink);
+  }
+  .historylink .icon {
+    flex: none;
   }
   .matchrecord {
     padding: 12px 0;
