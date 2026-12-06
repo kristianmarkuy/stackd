@@ -32,6 +32,8 @@ The Next.js host uses Supabase when `DATABASE_URL` is set. In the project’s **
 
 Run `npm run db:generate`, `npm run db:deploy`, and `npm run db:status`. Restart the host to use the new connection. The Prisma commands and app target the dedicated `stackd` schema. Keep this schema private to the server. First startup creates a fresh sample session and offers local organizer setup. Existing SQLite players, accounts and match history stay in the local database. With `DATABASE_URL` unset, the app uses SQLite.
 
+On Vercel, set both server-side variables in the project’s **Production** environment and redeploy after changing them. Apply the checked-in migration to that same Supabase project with `npm run db:deploy` and verify it with `npm run db:status`. For a new database, start STACKD locally against it and create the first organizer on localhost. That account can then sign in on Vercel.
+
 ## Framework and routes
 
 Next.js App Router serves the organizer at `/home`, `/live`, `/queue`, `/players` and `/create`, and the read-only board at `/board/<session-id>`. Existing bookmarks such as `/#queue` open the corresponding route. React components share the Tailwind theme in `app/globals.css`.

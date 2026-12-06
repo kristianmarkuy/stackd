@@ -1,3 +1,4 @@
+import { isHttps } from "./lib/request-transport.mjs";
 import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import { RequestError, transaction } from "./storage.mjs";
@@ -121,7 +122,7 @@ function cookie(req, token, seconds) {
     token +
     "; Path=/; HttpOnly; SameSite=Strict; Max-Age=" +
     seconds +
-    (req.socket.encrypted ? "; Secure" : "")
+    (isHttps(req) ? "; Secure" : "")
   );
 }
 export async function startLogin(db, req, accountId) {

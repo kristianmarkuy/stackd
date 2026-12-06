@@ -1,3 +1,4 @@
+import { isHttps } from "../../lib/request-transport.mjs";
 import { networkInterfaces } from "node:os";
 import {
   readState,
@@ -21,6 +22,7 @@ const lan = Object.values(networkInterfaces())
   .find((i) => i?.family === "IPv4" && !i.internal)?.address;
 function onHost(req) {
   return (
+    process.env.VERCEL !== "1" &&
     ["127.0.0.1", "::ffff:127.0.0.1", "::1"].includes(
       req.socket.remoteAddress
     ) &&
@@ -29,10 +31,9 @@ function onHost(req) {
     )
   );
 }
-async function jsonBody(req) {
+async function jsonBody(req, origin) {
   if (
-    req.headers.origin !==
-      (req.socket.encrypted ? "https://" : "http://") + req.headers.host ||
+    req.headers.origin !== origin ||
     req.headers["content-type"]?.split(";")[0] !== "application/json"
   )
     throw new RequestError(403, "Use the PADULAY organizer to submit changes.");
@@ -65,10 +66,10 @@ export default async function handle(req, res) {
   try {
     const sql = await getClub();
     const local = onHost(req);
-    const origin =
-      (req.socket.encrypted ? "https://" : "http://") + req.headers.host;
+    const protocol = isHttps(req) ? "https:" : "http:";
+    const origin = protocol + "//" + req.headers.host;
     const publicOrigin = local
-      ? (req.socket.encrypted ? "https://" : "http://") +
+      ? protocol + "//" +
         (lan || "localhost") +
         ":" +
         (process.env.PORT || 4173)
@@ -90,12 +91,12 @@ export default async function handle(req, res) {
       });
     }
     if (p.startsWith("/api/")) {
-      if (!local && !req.socket.encrypted)
+      if (!local && protocol !== "https:")
         throw new RequestError(
           403,
           "Organizer sign-in uses HTTPS on other devices. Open localhost on the host computer or use the club’s HTTPS address."
         );
-      const body = req.method === "POST" ? await jsonBody(req) : null;
+      const body = req.method === "POST" ? await jsonBody(req, origin) : null;
       if (p === "/api/setup" && body) {
         if (!local || (await hasAccounts(sql)))
           throw new RequestError(
