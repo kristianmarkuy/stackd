@@ -1,6 +1,10 @@
 "use client";
 
-import { Fragment, useRef, useState } from "react";
+import PlayerIdentityFields from "./PlayerIdentityFields";
+import { playerName } from "../lib/player-identity";
+import { Fragment, useLayoutEffect, useRef, useState } from "react";
+import { playerLabel } from "../lib/skill-levels";
+import { SkillLevelField } from "./SkillLevel";
 import { Button, Clock, Icon } from "./ui";
 import { courtNumber, MetaItem, PlayProvider, usePlay } from "./PlayShared";
 
@@ -50,7 +54,7 @@ function JoinForms({ save }) {
             <option value="">Choose a player</option>
             {others.map((person) => (
               <option key={person.id} value={person.id}>
-                {person.name}
+                {playerLabel(person)}
               </option>
             ))}
           </select>
@@ -64,7 +68,10 @@ function JoinForms({ save }) {
       <div className="divider" />
       <h3>Quick add guest</h3>
       <form id="joinguest" onSubmit={submit}>
-        <Field name="name" label="Guest name" required maxLength={100} />
+        <PlayerIdentityFields directory={Array.from(people.values())} label="Guest name"
+          useLabel="Check in" alreadyInSession={players}
+          onUse={(person) => save({ type: "join", id: person.id }, "Player added to the priority queue.")} />
+        <SkillLevelField />
         <div className="dialogfoot">
           <Button type="submit">Add guest</Button>
         </div>
@@ -109,7 +116,7 @@ function LineupForm({ values, save, setError }) {
                   >
                     {available.map(({ id }) => (
                       <option key={id} value={id}>
-                        {people.get(id).name}
+                        {playerLabel(people.get(id))}
                       </option>
                     ))}
                   </select>
@@ -166,7 +173,7 @@ function AssignForm({ values, save }) {
           <p>
             {next
               .slice(index * 2, index * 2 + 2)
-              .map((id) => people.get(id).name)
+              .map((id) => playerName(people.get(id)))
               .join(" & ")}
           </p>
         </Fragment>
@@ -228,7 +235,7 @@ function ResultForm({ values, setError, save, open }) {
                 {court.ids.slice(index * 2, index * 2 + 2).map((id, i) => (
                   <Fragment key={id}>
                     {i > 0 && <br />}
-                    {people.get(id).name}
+                    {playerName(people.get(id))}
                   </Fragment>
                 ))}
               </span>
@@ -382,7 +389,7 @@ function Confirm({ kind, values, save, close, navigate }) {
         {end
           ? "Completed matches will be saved to history. Any games still in play will close without a result."
           : values.ids
-              .map((id) => people.get(id)?.name)
+              .map((id) => people.has(id) ? playerName(people.get(id)) : null)
               .filter(Boolean)
               .join(", ") + " will leave this session."}
       </p>
@@ -410,19 +417,25 @@ function DialogContents({
 }) {
   const [error, setError] = useState("");
   const pending = useRef(false);
+  const [saving, setSaving] = useState(false);
+  // A completed save belongs to the dialog that submitted it.
+  useLayoutEffect(() => () => { pending.current = false; }, []);
+
   async function save(action, message, done = close) {
     if (pending.current) return;
     pending.current = true;
+    setSaving(true);
     setError("");
     try {
       const state = await mutate(action, message);
-      if (state) {
+      if (state && pending.current) {
         values.onSaved?.();
         done();
       }
     } catch (failure) {
       setError(failure.message);
     } finally {
+      if (pending.current) setSaving(false);
       pending.current = false;
     }
   }
@@ -475,7 +488,8 @@ function DialogContents({
     <>
       <h2 id="dialogtitle">{titles[kind]}</h2>
       <div className="modalbody">
-        {body}
+        <fieldset className="dialog-fields" disabled={saving} aria-busy={saving}>{body}</fieldset>
+        {saving && <p className="save-status" role="status">Saving changes…</p>}
         <p className="error" id="formerror" role="alert">
           {error}
         </p>
@@ -484,7 +498,7 @@ function DialogContents({
   );
 }
 
-export function PlayDialog({ db, kind, values = {}, ...props }) {
+export default function PlayDialog({ db, kind, values = {}, ...props }) {
   if (!db.session) return null;
   return (
     <PlayProvider db={db}>

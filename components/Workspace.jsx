@@ -1,18 +1,23 @@
 "use client";
+import { AppearanceControl } from "./Appearance";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Access, ClubDialog, Home, Create, Directory } from "./Club";
-import { Board, Live, PlayDialog, Queue } from "./Play";
+import { usePathname, useRouter } from "next/navigation";
+import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { DialogSkeleton, InitialSkeleton, ScreenSkeleton } from "./LoadingState";
 import { Brand, Button, Icon } from "./ui";
 
+const Access = lazy(() => import("./Access"));
+const Board = lazy(() => import("./Board"));
+const ClubDialog = lazy(() => import("./ClubDialogs"));
+const PlayDialog = lazy(() => import("./PlayDialogs"));
 const screens = {
-  home: Home,
-  live: Live,
-  queue: Queue,
-  players: Directory,
-  create: Create,
+  home: lazy(() => import("./Home")),
+  live: lazy(() => import("./Live")),
+  queue: lazy(() => import("./Queue")),
+  players: lazy(() => import("./Directory")),
+  create: lazy(() => import("./Create")),
 };
+const OrganizerContext = createContext(null);
 const labels = {
   home: "Home",
   live: "Live session",
@@ -83,6 +88,7 @@ function Shell({ db, view, open, children }) {
             <b>{labels[view]}</b>
           </div>
           <div className="headeractions">
+            <AppearanceControl />
             {db.session && ["live", "queue"].includes(view) && (
               <Button
                 icon="user-plus"
@@ -153,7 +159,22 @@ function Dialog({ onClose, children }) {
   );
 }
 
-export default function Workspace({ view: routeView, boardId }) {
+export function OrganizerScreen({ view }) {
+  const context = useContext(OrganizerContext);
+  const page = view || (context.db.session ? "live" : "home");
+  const Screen = screens[page];
+  return (
+    <Suspense key={page} fallback={<ScreenSkeleton view={page} courts={context.db.session?.courts.length} />}>
+      <div className="page-enter">
+        <Screen {...context} />
+      </div>
+    </Suspense>
+  );
+}
+
+export default function Workspace({ children, boardId }) {
+  const pathname = usePathname();
+  const routeView = pathname?.split("/")[1];
   const router = useRouter();
   const [db, setDb] = useState(null);
   const [auth, setAuth] = useState(null);
@@ -162,18 +183,25 @@ export default function Workspace({ view: routeView, boardId }) {
   const [toast, setToast] = useState("");
   const generation = useRef(0);
   const writing = useRef(false);
+  const [saving, setSaving] = useState(false);
   const timer = useRef(null);
   const mounted = useRef(true);
   const view = routeView || (db?.session ? "live" : "home");
+  const visibleDialog = dialog?.pathname === pathname ? dialog : null;
   const close = useCallback(() => setDialog(null), []);
   const open = useCallback(
     (kind, values = {}) => {
       // Keep the revision and roster shown when the form opened.
       generation.current++;
-      setDialog({ kind, values });
+      setDialog({ kind, values, pathname });
     },
-    []
+    [pathname]
   );
+  useEffect(() => {
+    setDialog((current) =>
+      current && current.pathname !== pathname ? null : current
+    );
+  }, [pathname]);
   const notify = useCallback((text) => {
     setToast(text);
     clearTimeout(timer.current);
@@ -236,6 +264,7 @@ export default function Workspace({ view: routeView, boardId }) {
     async (action, message) => {
       if (writing.current) throw Error("A change is already being saved.");
       writing.current = true;
+      setSaving(true);
       generation.current++;
       try {
         const state = await request("/api/action", {
@@ -258,6 +287,7 @@ export default function Workspace({ view: routeView, boardId }) {
         throw failure;
       } finally {
         writing.current = false;
+        if (mounted.current) setSaving(false);
       }
     },
     [db?.revision, request, notify, close, refresh]
@@ -273,7 +303,7 @@ export default function Workspace({ view: routeView, boardId }) {
     };
   }, [refresh]);
   useEffect(() => {
-    if (auth || dialog) return;
+    if (auth || visibleDialog) return;
     const poll = () => {
       if (!document.hidden && !writing.current) refresh();
     };
@@ -283,7 +313,7 @@ export default function Workspace({ view: routeView, boardId }) {
       clearInterval(id);
       window.removeEventListener("online", poll);
     };
-  }, [auth, dialog, refresh]);
+  }, [auth, visibleDialog, refresh]);
   useEffect(() => {
     if (boardId || routeView) return;
     const sync = () => {
@@ -306,26 +336,40 @@ export default function Workspace({ view: routeView, boardId }) {
   }, [auth, boardId, view]);
 
   const context = { db, request, mutate, navigate, notify, open, close };
-  const Screen = screens[view];
-  const ContentDialog = playDialogs.has(dialog?.kind) ? PlayDialog : ClubDialog;
+  const ContentDialog = playDialogs.has(visibleDialog?.kind) ? PlayDialog : ClubDialog;
   return (
     <>
       <a className="skip" href="#main">
         Skip to content
       </a>
       {auth ? (
-        <Access first={auth.first} request={request} onSuccess={refresh} />
-      ) : !db ? (
+        <Suspense
+          fallback={
+            <InitialSkeleton view="access" />
+          }
+        >
+          <Access first={auth.first} request={request} onSuccess={refresh} />
+        </Suspense>
+      ) : !db && error ? (
         <main id="main" className="loading">
           <Brand />
-          <p role="status">{error || "Loading your club…"}</p>
-          {error && <Button onClick={refresh}>Refresh</Button>}
+          <p role="status">{error}</p>
+          <AppearanceControl />
+          <Button onClick={() => { setError(""); refresh(); }}>Retry</Button>
         </main>
+      ) : !db ? (
+        <InitialSkeleton view={boardId ? "board" : view} />
       ) : boardId ? (
-        <Board {...context} />
+        <Suspense
+          fallback={
+            <InitialSkeleton view="board" />
+          }
+        >
+          <Board {...context} />
+        </Suspense>
       ) : (
         <Shell db={db} view={view} open={open}>
-          <Screen key={view} {...context} />
+          <OrganizerContext.Provider value={context}>{children}</OrganizerContext.Provider>
         </Shell>
       )}
       {db && error && (
@@ -336,13 +380,15 @@ export default function Workspace({ view: routeView, boardId }) {
           {error}
         </div>
       )}
-      {db && dialog && (
+      {db && visibleDialog && (
         <Dialog onClose={close}>
-          <ContentDialog key={dialog.kind} {...context} {...dialog} />
+          <Suspense fallback={<DialogSkeleton />}>
+            <ContentDialog key={visibleDialog.kind} {...context} kind={visibleDialog.kind} values={visibleDialog.values} />
+          </Suspense>
         </Dialog>
       )}
-      <div id="toast" className={toast ? "visible" : ""} role="status">
-        {toast}
+      <div id="toast" className={(saving && !visibleDialog) || toast ? "visible" : ""} role="status">
+        {saving && !visibleDialog ? "Saving changes…" : toast}
       </div>
     </>
   );

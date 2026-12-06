@@ -1,5 +1,8 @@
 "use client";
 
+import { playerName } from "../lib/player-identity";
+import { playerLabel } from "../lib/skill-levels";
+import { SkillTag } from "./SkillLevel";
 import Link from "next/link";
 import { Component, createRef, useEffect, useRef, useState } from "react";
 import { categories, occupied } from "../lib/matchmaking.js";
@@ -62,7 +65,7 @@ function Paddle({ player, full, selected, toggle, now, drag, mutate }) {
     (selected.length === 4 ||
       (selected.length > 0 && players.get(selected[0]).break !== player.break));
   const minutes = waitMinutes(player.since, now);
-  const label = `${person.name}, ${player.category}, ${player.games} games, ${
+  const label = `${playerLabel(person)}, ${player.category}, ${player.games} games, ${
     player.break ? "on break" : `waiting ${minutes} minutes`
   }`;
   function startDrag(event) {
@@ -112,7 +115,8 @@ function Paddle({ player, full, selected, toggle, now, drag, mutate }) {
         </span>
       )}
       <PaddleGraphic person={person} category={player.category} />
-      <b>{full ? person.name : shortName(person)}</b>
+      <b>{full ? playerName(person) : shortName(person)}</b>
+      <SkillTag level={person.skillLevel} />
       <small>
         {player.break ? (
           "On break"

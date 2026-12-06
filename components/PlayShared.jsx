@@ -28,7 +28,7 @@ export const usePlay = () => useContext(PlayContext);
 export const courtNumber = (number) => String(number).padStart(2, "0");
 export const waitMinutes = (start, now) =>
   Math.max(0, Math.floor((now - start) / 60000));
-export const shortName = (person) => person.nick || person.name.split(" ")[0];
+export const shortName = (person) => person.displayName || person.nick || person.name.split(" ")[0];
 
 export function useWaitClock() {
   const [now, setNow] = useState(Date.now);

@@ -15,14 +15,16 @@ export function Icon({ name, size = 18, className = "" }) {
 }
 export function Button({
   icon,
+  busy = false,
+  disabled,
   children,
   className = "",
   type = "button",
   ...props
 }) {
   return (
-    <button type={type} className={`btn ${className}`} {...props}>
-      {icon && <Icon name={icon} />} {children}
+    <button type={type} disabled={disabled || busy} aria-busy={busy || undefined} className={`btn ${className}`} {...props}>
+      {busy ? <span className="busy-indicator" aria-hidden="true" /> : icon && <Icon name={icon} />} {children}
     </button>
   );
 }

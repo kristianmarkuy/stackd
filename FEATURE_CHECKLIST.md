@@ -75,6 +75,8 @@ Checked items are available in the current app. **Partial** identifies the usabl
 - [x] Club player directory.
 - [x] Add, edit and remove directory entries.
 - [x] Store names and nicknames.
+- [x] Reuse saved profiles at check-in and distinguish players who share a name.
+- [x] Tag members and guests as Beginner, Intermediate or Advanced, and find players by skill level.
 - [x] Show player initials.
 - [ ] **Partial** — Search by name or nickname. Membership and activity filters are open.
 - [x] Support guests without player accounts.
